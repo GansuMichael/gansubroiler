@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gansu Poultry Intelligence System</title>
+<meta name="description" content="Monitor and manage your poultry farm with real-time production, profit, and analytics.">
+<meta name="keywords" content="Poultry, Farm Management, Eggs, Broilers, Analytics, Dashboard">
+<meta name="author" content="GANSU Whesu Michael">
+
+<!-- Favicon & Shortcut Icon -->
+<link rel="icon" href="gansu-logo.png" type="image/png">
+<link rel="shortcut icon" href="gansu-logo.png" type="image/png">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7f6;
+    margin: 0;
+}
+
+header {
+    background: #2d6a4f;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+.container {
+    padding: 10px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* 🔥 FORM GRID */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+}
+
+input, select {
+    padding: 10px;
+    width: 100%;
+    font-size: 14px;
+}
+
+button {
+    padding: 10px;
+    font-size: 14px;
+    background: #40916c;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+button:hover {
+    background: #2d6a4f;
+}
+
+/* 🔥 BUTTON GROUP */
+.btn-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+/* 🔥 TABLE RESPONSIVE */
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: center;
+    font-size: 13px;
+}
+
+th {
+    background: #40916c;
+    color: white;
+}
+
+/* 🔥 SUMMARY GRID */
+.summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+.summary div {
+    background: #e9f5ef;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+/* 🔥 MOBILE OPTIMIZATION */
+@media (max-width: 600px) {
+    header h2 {
+        font-size: 18px;
+    }
+
+    input {
+        font-size: 13px;
+        padding: 8px;
+    }
+
+    button {
+        font-size: 13px;
+        padding: 8px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🐔 Broiler Farm Management System (Pro)</h2>
+</header>
+
+<div class="container">
+
+<div class="btn-group">
+<button onclick="showTab('production')">Production</button>
+<button onclick="showTab('sales')">Sales</button>
+<button onclick="showTab('expenses')">Expenses</button>
+<button onclick="showTab('dashboard')">Dashboard</button>
+</div>
+
+<div id="production" class="tab" style="display:none">
+<!-- FORM -->
+<div class="card">
+    <h3>Daily Record</h3>
+    
+    <div class="form-grid">
+    <input type="date" id="date">
+    <input type="number" id="age" placeholder="Age (day)">
+    <input type="number" id="opening" placeholder="Opening">
+    <input type="number" id="feed" placeholder="Feed (kg)">
+    <input type="number" id="water" placeholder="Water (L)">
+    <input type="text" id="medication" placeholder="Medication">
+    <input type="number" id="weight" placeholder="Avg Weight">
+    <input type="number" id="mortality" placeholder="Mortality">
+    <input type="text" id="remarks" placeholder="Remarks">
+    </div>
+    
+    <div class="btn-group">
+    <button onclick="addRecord()">Add</button>
+    <button onclick="resetData()">Reset</button>
+    <button onclick="window.print()">Print</button>
+    </div>
+    
+</div>
+
+<!-- TABLE -->
+<div class="card">
+    <h3>Records</h3>
+    
+    <div class="table-wrapper">
+    <table id="table">
+    <thead>
+    <tr>
+    <th>Date</th>
+    <th>Age</th>
+    <th>Opening</th>
+    <th>Feed</th>
+    <th>Weight</th>
+    <th>Mortality</th>
+    <th>Closing</th>
+    </tr>
+    </thead>
+    <tbody></tbody>
+    <tfoot>
+    <tr>
+    <th colspan="3">TOTAL</th>
+    <th id="totalFeed"></th>
+    <th></th>
+    <th id="totalMort"></th>
+    <th id="finalStock"></th>
+    </tr>
+    </tfoot>
+    </table>
+    </div>
+    
+</div>
+
+
+<!-- SUMMARY -->
+<div class="card summary">
+<div>Total Feed: <span id="sumFeed"></span></div>
+<div>FCR: <span id="fcr"></span></div>
+<div>Total Mortality: <span id="sumMort"></span></div>
+<div>Break-even: <span id="breakeven"></span></div>
+</div>
+
+<!-- CHART -->
+<div class="card">
+    <h3>Growth Chart</h3>
+    <canvas id="chart" style="width:100%; height:300px;"></canvas>
+</div>
+
+<!-- AI SUGGESTION -->
+<div class="card">
+<h3>AI Suggestions</h3>
+<p id="ai"></p>
+</div>
+
+</div>
+
+<div id="sales" class="tab" style="display:none">
+    <div class="card">
+        <h3>Sales Record</h3>
+        
+        <div class="form-grid">
+        <input type="date" id="s_date">
+        <select id="s_type">
+        <option>Cash</option>
+        <option>Credit</option>
+        </select>
+        <input type="text" id="s_desc" placeholder="Description">
+        <input type="number" id="s_amount" placeholder="Amount">
+        </div>
+        
+        <div class="btn-group">
+        <button onclick="addSale()">Add Sale</button>
+        <button onclick="cleanData()">Reset</button>
+        <button onclick="window.print()">Print</button>
+        </div>
+        
+    </div>
+        
+        <div class="card table-wrapper">
+        <table id="salesTable">
+        <thead>
+        <tr>
+        <th>Date</th>
+        <th>Type</th>
+        <th>Description</th>
+        <th>Amount</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+        <tr>
+        <th colspan="3">TOTAL</th>
+        <th id="totalSales"></th>
+        </tr>
+        </tfoot>
+        </table>
+        </div>
+    
+</div>
+
+<div id="expenses" class="tab" style="display:none">
+
+        <div class="card">
+        <h3>Expenses Record</h3>
+        
+        <div class="form-grid">
+        <input type="date" id="e_date">
+        <input type="text" id="e_desc" placeholder="Description">
+        <select id="e_type">
+        <option>Feed</option>
+        <option>Medication</option>
+        <option>Labor</option>
+        <option>Transport</option>
+        <option>Other</option>
+        </select>
+        <input type="number" id="e_amount" placeholder="Amount">
+        </div>
+        
+        <div class="btn-group">
+        <button onclick="addExpense()">Add Expense</button>
+        <button onclick="clearData()">Reset</button>
+        <button onclick="window.print()">Print</button>
+        </div>
+        
+    </div>
+        
+        <div class="card table-wrapper">
+        <table id="expenseTable">
+        <thead>
+        <tr>
+        <th>Date</th>
+        <th>Description</th>
+        <th>Type</th>
+        <th>Amount</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+        <tr>
+        <th colspan="3">TOTAL</th>
+        <th id="totalExpenses"></th>
+        </tr>
+        </tfoot>
+        </table>
+        </div>
+        
+</div>
+
+<div id="dashboard" class="tab">
+
+        <div class="card summary">
+        <div>Total Sales: <span id="sumSales"></span></div>
+        <div>Total Expenses: <span id="sumExpenses"></span></div>
+        <div>Profit/Loss: <span id="profit"></span></div>
+        <div>Cost per Bird: <span id="costPerBird"></span></div>
+        </div>
+        
+        <div class="card">
+        <h3>AI Business Insights</h3>
+        <p id="aiBusiness"></p>
+        </div>
+        
+        <div class="card">
+            <h3>Financial Overview</h3>
+            <canvas id="financeChart" style="width:100%; height:300px;"></canvas>
+        </div>
+</div>
+
+</div>
+
+
+<script>
+
+let records = JSON.parse(localStorage.getItem("records")) || [];
+let sales = JSON.parse(localStorage.getItem("sales")) || [];
+let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+
+function saveAll(){
+localStorage.setItem("records", JSON.stringify(records));
+localStorage.setItem("sales", JSON.stringify(sales));
+localStorage.setItem("expenses", JSON.stringify(expenses));
+}
+
+// TAB SWITCH
+function showTab(tab){
+document.querySelectorAll(".tab").forEach(t=>t.style.display="none");
+document.getElementById(tab).style.display="block";
+}
+
+function addRecord() {
+    let r = {
+        date: date.value,
+        age: +age.value,
+        opening: +opening.value,
+        feed: +feed.value,
+        weight: +weight.value,
+        mortality: +mortality.value
+    };
+
+    r.closing = r.opening - r.mortality;
+
+    records.push(r);
+    saveAll();
+    render();
+}
+
+function render() {
+    let tbody = document.querySelector("#table tbody");
+    tbody.innerHTML = "";
+
+    let totalFeed = 0;
+    let totalMort = 0;
+
+    records.forEach(r => {
+        totalFeed += r.feed;
+        totalMort += r.mortality;
+
+        tbody.innerHTML += `
+        <tr>
+        <td>${r.date}</td>
+        <td>${r.age}</td>
+        <td>${r.opening}</td>
+        <td>${r.feed}</td>
+        <td>${r.weight}</td>
+        <td>${r.mortality}</td>
+        <td>${r.closing}</td>
+        </tr>`;
+    });
+
+    document.getElementById("totalFeed").innerText = totalFeed;
+    document.getElementById("totalMort").innerText = totalMort;
+    document.getElementById("finalStock").innerText = records.length ? records[records.length-1].closing : 0;
+
+    document.getElementById("sumFeed").innerText = totalFeed;
+    document.getElementById("sumMort").innerText = totalMort;
+
+    calculateFCR();
+    calculateBreakEven();
+    generateAI();
+    drawChart();
+}
+
+function calculateFCR() {
+    let totalFeed = records.reduce((a,b)=>a+b.feed,0);
+    let lastWeight = records.length ? records[records.length-1].weight : 0;
+    let lastClosing = records.length ? records[records.length-1].closing : 0;
+    
+    let fcr = totalFeed / (lastWeight * lastClosing);
+    document.getElementById("fcr").innerText = fcr.toFixed(2);
+}
+
+function calculateBreakEven() {
+    let totalExpenses = expenses.reduce((a,b)=>a+b.amount,0);
+    let lastClosing = records.length ? records[records.length-1].closing : 0;
+
+    let breakeven = totalExpenses / lastClosing || 0;
+    document.getElementById("breakeven").innerText = breakeven.toFixed(0);
+}
+
+
+// SALES
+function addSale(){
+let s = {
+date: s_date.value,
+type: s_type.value,
+desc: s_desc.value,
+amount: +s_amount.value
+};
+
+sales.push(s);
+saveAll();
+renderSales();
+}
+
+function renderSales(){
+let tbody = document.querySelector("#salesTable tbody");
+tbody.innerHTML = "";
+
+let total = 0;
+
+sales.forEach(s=>{
+total += s.amount;
+
+tbody.innerHTML += `
+<tr>
+<td>${s.date}</td>
+<td>${s.type}</td>
+<td>${s.desc}</td>
+<td>${s.amount}</td>
+</tr>`;
+});
+
+document.getElementById("totalSales").innerText = total;
+document.getElementById("sumSales").innerText = total;
+
+calculateProfit();
+}
+
+// EXPENSES
+function addExpense(){
+let e = {
+date: e_date.value,
+desc: e_desc.value,
+type: e_type.value,
+amount: +e_amount.value
+};
+
+expenses.push(e);
+saveAll();
+renderExpenses();
+}
+
+function renderExpenses(){
+let tbody = document.querySelector("#expenseTable tbody");
+tbody.innerHTML = "";
+
+let total = 0;
+
+expenses.forEach(e=>{
+total += e.amount;
+
+tbody.innerHTML += `
+<tr>
+<td>${e.date}</td>
+<td>${e.desc}</td>
+<td>${e.type}</td>
+<td>${e.amount}</td>
+</tr>`;
+});
+
+document.getElementById("totalExpenses").innerText = total;
+document.getElementById("sumExpenses").innerText = total;
+
+calculateProfit();
+}
+
+// PROFIT ENGINE
+function calculateProfit(){
+let totalSales = sales.reduce((a,b)=>a+b.amount,0);
+let totalExpenses = expenses.reduce((a,b)=>a+b.amount,0);
+
+let profit = totalSales - totalExpenses;
+
+document.getElementById("profit").innerText = profit;
+
+let birds = records.length ? records[records.length-1].closing : 0;
+let costPerBird = birds ? totalExpenses / birds : 0;
+
+document.getElementById("costPerBird").innerText = costPerBird.toFixed(0);
+
+generateBusinessAI(profit, costPerBird);
+
+    // 🔥 ADD THIS LINE
+    drawTrendChart();
+}
+
+function generateAI() {
+    let fcr = parseFloat(document.getElementById("fcr").innerText);
+    let mort = records.reduce((a,b)=>a+b.mortality,0);
+
+    let advice = "";
+
+    if(fcr > 2) advice += "⚠️ High FCR: Improve feed quality or reduce wastage.<br>";
+    else advice += "✅ FCR is good.<br>";
+
+    if(mort > 5) advice += "⚠️ High mortality: Check disease or brooding.<br>";
+    else advice += "✅ Mortality under control.<br>";
+
+    document.getElementById("ai").innerHTML = advice;
+}
+
+function drawChart() {
+    let ctx = document.getElementById('chart').getContext('2d');
+
+    let labels = records.map(r=>r.date);
+    let age = records.map(r => r.age);
+
+    let weights = records.map(r=>r.weight);
+
+    if(window.chart) window.chart.destroy();
+
+    window.chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {label: 'Age' ,data: age},
+                {label: 'Weight Growth' ,data: weights}
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+
+function drawFinanceChart() {
+    let ctx = document.getElementById("financeChart").getContext("2d");
+
+    let totalSales = sales.reduce((a,b)=>a+b.amount,0);
+    let totalExpenses = expenses.reduce((a,b)=>a+b.amount,0);
+    let profit = totalSales - totalExpenses;
+
+    if(window.financeChart) window.financeChart.destroy();
+
+    window.financeChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: ["Sales", "Expenses", "Profit"],
+            datasets: [{
+                label: "Financial Summary",
+                data: [totalSales, totalExpenses, profit]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+
+function drawTrendChart() {
+    let ctx = document.getElementById("financeChart").getContext("2d");
+
+    let labels = sales.map(s => s.date);
+    let salesData = sales.map(s => s.amount);
+
+    let expenseData = expenses.map(e => e.amount);
+
+    if(window.financeChart) window.financeChart.destroy();
+
+    window.financeChart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [
+                { label: "Sales", data: salesData },
+                { label: "Expenses", data: expenseData }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+
+// AI BUSINESS INSIGHT
+function generateBusinessAI(profit, cost){
+let advice = "";
+
+if(profit < 0){
+advice += "❌ You are running at a loss. Reduce feed cost or improve selling price.<br>";
+}else{
+advice += "✅ Business is profitable.<br>";
+}
+
+if(cost > 1800){
+advice += "⚠️ Cost per bird is too high. Optimize feed formulation.<br>";
+}
+
+document.getElementById("aiBusiness").innerHTML = advice;
+}
+
+function resetData() {
+    if(confirm("Clear all data?")) {
+        localStorage.removeItem("records");
+        records = [];
+        render();
+    }
+}
+
+function cleanData() {
+    if(confirm("Clear all data?")) {
+        localStorage.removeItem("sales");
+        sales = [];
+        renderSales();
+    }
+}
+
+function clearData() {
+    if(confirm("Clear all data?")) {
+        localStorage.removeItem("expenses");
+        expenses = [];
+        renderExpenses();
+    }
+}
+
+
+// INIT
+renderSales();
+renderExpenses();
+render();
+
+</script>
+
+</body>
+</html>
